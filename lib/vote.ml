@@ -13,16 +13,6 @@ let update_action kind action member =
     actions = Actions.add kind action member.actions;
   }
 
-let rec vote_power kind members member =
-  List.fold_left
-    (fun acc v ->
-      match v.actions |> Actions.find_opt kind with
-      | Some (Delegate m) ->
-          acc + if m = member then vote_power kind members v.id else 0
-      | Some Vote -> acc
-      | None -> 0)
-    1 members
-
 let rec sort_members kind members acc =
   match members with
   | h :: t -> (
@@ -36,6 +26,8 @@ let rec sort_members kind members acc =
   | [] -> acc |> List.rev
 
 type action_tree = { member : member; subs : action_tree list }
+
+exception Cannot_insert
 
 let insert_tree member kind trees =
   match member.actions |> Actions.find kind with
@@ -62,8 +54,19 @@ let insert_tree member kind trees =
       in
       match insert [] deleg trees with
       | Some v -> v
-      | None -> failwith "cannot insert")
+      | None -> raise Cannot_insert)
 
 let generate_trees kind members =
   sort_members kind members []
   |> List.fold_left (fun acc v -> insert_tree v kind acc) []
+
+let rec vote_power_tree member trees =
+  match trees with
+  | h :: t ->
+      if h.member.id == member then
+        let rec sum trees acc =
+          match trees with h :: t -> sum t (acc + sum h.subs 1) | [] -> acc
+        in
+        sum h.subs 1
+      else vote_power_tree member t
+  | [] -> raise Not_found

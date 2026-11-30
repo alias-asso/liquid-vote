@@ -1,4 +1,15 @@
 open Liquid_vote.Vote
+module Actions = Map.Make (String)
+
+let rec vote_power kind members member =
+  List.fold_left
+    (fun acc v ->
+      match v.actions |> Actions.find_opt kind with
+      | Some (Delegate m) ->
+          acc + if m = member then vote_power kind members v.id else 0
+      | Some Vote -> acc
+      | None -> 0)
+    1 members
 
 let rec repr trees acc =
   match trees with
@@ -34,4 +45,6 @@ let () =
   let trees = generate_trees "test" members in
   if not @@ String.equal (repr trees []) "bacd" then (
     print_endline @@ repr trees [];
-    failwith "invalid forest")
+    failwith "invalid forest");
+  if vote_power "test" members 0 != vote_power_tree 0 trees then
+    failwith "invalid vote_power_tree"

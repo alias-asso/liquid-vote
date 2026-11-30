@@ -1,0 +1,4 @@
+(executable
+ (public_name liquid-vote)
+ (name main)
+ (libraries liquid_vote))

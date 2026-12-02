@@ -11,6 +11,9 @@ bug-reports: "https://github.com/alias-asso/liquid-vote/issues"
 depends: [
   "dune" {>= "3.23"}
   "ocaml"
+  "argon2"
+  "mirage-crypto-pk"
+  "mirage-crypto-ec"
   "odoc" {with-doc}
 ]
 build: [

@@ -1,2 +1,3 @@
 (library
- (name liquid_vote))
+ (name liquid_vote)
+ (libraries argon2 mirage-crypto-pk mirage-crypto-ec))

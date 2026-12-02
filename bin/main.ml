@@ -1,1 +1,1 @@
-let () = print_endline "Hello, World!"
+let () = Mirage_crypto_rng.entropy_test ()

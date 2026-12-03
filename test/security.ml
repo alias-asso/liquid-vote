@@ -1,26 +1,32 @@
 open Liquid_vote.Security
 
 let common_data = { t = 4; m = 12; parallelism = 1; salt = "i am a salt" }
+let () = Mirage_crypto_rng_unix.use_default ()
 
 let () =
   let pass = "hello world" in
-  let pub, key =
-    match keys_of ~data:common_data pass with
-    | Ok v -> v
-    | Error `Invalid_length -> failwith "invalid length"
-    | Error e -> failwith "invalid key derivation"
-  in
+  let key, pub = keys_of pass in
   let msg = "message :D" in
-  let signature = sign ~key msg in
-  if not @@ verify ~key:pub signature ~msg then failwith "invalid signature";
-  let pub2, key2 =
-    match keys_of ~data:common_data pass with
+  let signature =
+    match
+      sign ~random:(fun i -> Mirage_crypto_rng.generate i) key ~message:msg
+    with
     | Ok v -> v
-    | Error e -> failwith "cannot recreate key"
+    | Error e -> failwith "invalid signing"
   in
-  if not @@ String.equal (Curve.pub_to_octets pub) (Curve.pub_to_octets pub2)
+  if not @@ verify pub ~message:msg signature then failwith "invalid signature";
+  let key2, pub2 = keys_of pass in
+  if
+    not
+    @@ String.equal
+         (DSA.verification_key_to_octets pub)
+         (DSA.verification_key_to_octets pub2)
   then failwith "pub keys are not the same";
-  if not @@ String.equal (Curve.priv_to_octets key) (Curve.priv_to_octets key2)
+  if
+    not
+    @@ String.equal
+         (DSA.signing_key_to_octets key)
+         (DSA.signing_key_to_octets key2)
   then failwith "priv keys are not the same"
 
 let () =

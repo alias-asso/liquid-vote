@@ -2,7 +2,7 @@ type action = Vote | Delegate of int
 
 module Actions = Map.Make (String)
 
-type member = { id : int; email : string; actions : action Actions.t }
+type voter = { id : int; email : string; actions : action Actions.t }
 
 let new_member id email = { id; email; actions = Actions.empty }
 
@@ -25,7 +25,7 @@ let rec sort_members kind members acc =
       | None -> sort_members kind t acc)
   | [] -> acc |> List.rev
 
-type action_tree = { member : member; subs : action_tree list }
+type action_tree = { member : voter; subs : action_tree list }
 
 exception Cannot_insert
 

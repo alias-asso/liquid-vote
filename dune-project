@@ -19,7 +19,7 @@
  (name liquid-vote)
  (synopsis "Voting plateform used by ALIAS")
  (description "Plateform behind the liquid democracy used by ALIAS")
- (depends ocaml argon2 mirage-crypto-pk mirage-crypto-ec)
+ (depends ocaml argon2 mirage-crypto-rng mldsa)
  (tags
   ("democracy" "vote" "liquid democracy")))
 

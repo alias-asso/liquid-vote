@@ -12,8 +12,8 @@ depends: [
   "dune" {>= "3.23"}
   "ocaml"
   "argon2"
-  "mirage-crypto-pk"
-  "mirage-crypto-ec"
+  "mirage-crypto-rng"
+  "mldsa"
   "odoc" {with-doc}
 ]
 build: [

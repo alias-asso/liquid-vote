@@ -1,5 +1,5 @@
 type action_tree = { member : Actor.t; subs : action_tree list }
-type errors = Cannot_insert | Not_found | Cycle_in_delegations
+type errors = Cycle_in_delegations | Actor_not_found of Unsigned.uint64
 
 val generate_trees :
   Actor.category -> Actor.t list -> (action_tree list, errors) result

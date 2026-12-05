@@ -1,6 +1,6 @@
 open Actor
 
-type errors = Cannot_insert | Not_found | Cycle_in_delegations
+type errors = Cycle_in_delegations | Actor_not_found of Unsigned.uint64
 
 let sort_members category acc members =
   let seen_map = Hashtbl.create @@ List.length members in
@@ -50,7 +50,7 @@ let insert_tree member category trees =
       in
       match insert [] deleg trees with
       | Some v -> Ok v
-      | None -> Error Cannot_insert)
+      | None -> Error (Actor_not_found deleg))
 
 let ( let* ) = Result.bind
 
@@ -61,7 +61,8 @@ let generate_trees category members =
     | h :: t -> (
         match insert_tree h category acc with
         | Ok v -> reducer v t
-        | Error e -> Error e)
+        | Error e ->
+            failwith "impossible state: actor not found but sort succeeded")
   in
   reducer [] members
 
@@ -74,4 +75,4 @@ let rec vote_power_tree member trees =
         in
         Ok (sum h.subs 1)
       else vote_power_tree member t
-  | [] -> Error Not_found
+  | [] -> Error (Actor_not_found member)

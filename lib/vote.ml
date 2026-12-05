@@ -1,18 +1,27 @@
 open Actor
 
-type errors = Cannot_insert | Not_found
+type errors = Cannot_insert | Not_found | Cycle_in_delegations
 
-let rec sort_members category acc members =
-  match members with
-  | h :: t -> (
-      match h.actions |> ActionsMap.find_opt category with
-      | Some Vote -> sort_members category (h :: acc) t
-      | Some (Delegate a) ->
-          if List.exists (fun m -> Unsigned.UInt64.equal a m.id) acc then
-            sort_members category (h :: acc) t
-          else sort_members category acc (t @ [ h ])
-      | None -> sort_members category acc t)
-  | [] -> acc |> List.rev
+let sort_members category acc members =
+  let seen_map = Hashtbl.create @@ List.length members in
+  let rec reducer category acc = function
+    | h :: t -> (
+        match h.actions |> ActionsMap.find_opt category with
+        | Some Vote ->
+            Hashtbl.clear seen_map;
+            reducer category (h :: acc) t
+        | Some (Delegate a) ->
+            if List.exists (fun m -> Unsigned.UInt64.equal a m.id) acc then (
+              Hashtbl.clear seen_map;
+              reducer category (h :: acc) t)
+            else if Hashtbl.mem seen_map h then Error Cycle_in_delegations
+            else (
+              Hashtbl.add seen_map h true;
+              reducer category acc (t @ [ h ]))
+        | None -> reducer category acc t)
+    | [] -> Ok (acc |> List.rev)
+  in
+  reducer category acc members
 
 type action_tree = { member : Actor.t; subs : action_tree list }
 
@@ -43,8 +52,10 @@ let insert_tree member category trees =
       | Some v -> Ok v
       | None -> Error Cannot_insert)
 
+let ( let* ) = Result.bind
+
 let generate_trees category members =
-  let members = sort_members category [] members in
+  let* members = sort_members category [] members in
   let rec reducer acc = function
     | [] -> Ok acc
     | h :: t -> (

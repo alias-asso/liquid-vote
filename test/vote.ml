@@ -60,7 +60,7 @@ let () =
   if vote_power Administration members 2 != 2 then
     failwith "invalid deleg for 2";
   if vote_power Administration members 3 != 1 then failwith "invalid init for 3";
-  let sorted = sort_members Administration members [] in
+  let sorted = sort_members Administration [] members in
   if
     not
     @@ String.equal "abcd"
@@ -68,11 +68,18 @@ let () =
   then (
     List.iter (fun v -> print_string v.name) sorted;
     failwith "invalid sort");
-  let trees = generate_trees Administration members in
+  let trees =
+    match generate_trees Administration members with
+    | Ok v -> v
+    | Error e -> failwith "cannot generate tree"
+  in
   if not @@ String.equal (repr trees []) "bacd" then (
     print_endline @@ repr trees [];
     failwith "invalid forest");
   if
     vote_power Administration members 0
-    != vote_power_tree (Unsigned.UInt64.of_int 0) trees
+    !=
+    match vote_power_tree (Unsigned.UInt64.of_int 0) trees with
+    | Ok v -> v
+    | Error e -> failwith "example is not working"
   then failwith "invalid vote_power_tree"

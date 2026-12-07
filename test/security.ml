@@ -5,7 +5,11 @@ let () = Mirage_crypto_rng_unix.use_default ()
 
 let () =
   let pass = "hello world" in
-  let key, pub = keys_of pass in
+  let key, pub =
+    match keys_of 12345678 common_data pass with
+    | Ok v -> v
+    | Error e -> failwith "error"
+  in
   let msg = "message :D" in
   let signature =
     match
@@ -15,7 +19,11 @@ let () =
     | Error e -> failwith "invalid signing"
   in
   if not @@ verify pub ~message:msg signature then failwith "invalid signature";
-  let key2, pub2 = keys_of pass in
+  let key2, pub2 =
+    match keys_of 12345678 common_data pass with
+    | Ok v -> v
+    | Error e -> failwith "error"
+  in
   if
     not
     @@ String.equal

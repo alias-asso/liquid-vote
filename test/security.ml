@@ -10,15 +10,17 @@ let () =
     | Ok v -> v
     | Error e -> failwith "error"
   in
-  let msg = "message :D" in
-  let signature =
-    match
-      sign ~random:(fun i -> Mirage_crypto_rng.generate i) key ~message:msg
-    with
+  let msg =
+    match Message.sign key { time = 0L; data = "message :D" } with
     | Ok v -> v
     | Error e -> failwith "invalid signing"
   in
-  if not @@ verify pub ~message:msg signature then failwith "invalid signature";
+  let res =
+    match Message.verify pub msg with
+    | Ok v -> v
+    | _ -> failwith "cannot verify signature"
+  in
+  if not @@ res then failwith "invalid signature";
   let key2, pub2 =
     match keys_of 12345678 common_data pass with
     | Ok v -> v
@@ -35,7 +37,14 @@ let () =
     @@ String.equal
          (DSA.signing_key_to_octets key)
          (DSA.signing_key_to_octets key2)
-  then failwith "priv keys are not the same"
+  then failwith "priv keys are not the same";
+  let res =
+    match Message.string_of_signed msg |> Message.signed_of_string with
+    | Ok v -> v
+    | _ -> failwith "invalid encoding/decoding"
+  in
+  if not @@ Message.equal res msg then
+    failwith "signed messages are not the same"
 
 let () =
   let pass = "i am a password" in

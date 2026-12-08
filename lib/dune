@@ -1,3 +1,4 @@
 (library
  (name liquid_vote)
- (libraries argon2 mldsa digestif mirage-crypto-rng.unix))
+ (libraries argon2 mldsa mirage-crypto-rng.unix bitstring)
+ (preprocess (pps ppx_bitstring)))

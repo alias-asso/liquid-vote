@@ -1,15 +1,22 @@
 open Actor
 
 type vote_modifier = { category : category; action : action }
-type user_modifier = { time : int64; change : vote_modifier }
 
-type user_db = {
+type user_modifier = {
+  time : int64;
+  change : vote_modifier;
+  signature : string;
+}
+
+type user = {
   id : Unsigned.uint64;
   name : string;
+  public_key : string;
+  password : string;
   modifications : user_modifier list;
 }
 
-type users_db = user_db list
+type users_db = user list
 
 let base_actions =
   ActionsMap.of_list @@ List.map (fun cat -> (cat, Vote)) categories
@@ -28,7 +35,7 @@ let get_actions_map ?before user db =
              else ActionsMap.add v.change.category v.change.action acc)
        base_actions
 
-(** `merge_actions t actions` assumes that `actions` is sorted *)
+(** [merge_actions t actions] assumes that [actions] is sorted *)
 let merge_actions t modifiers =
   let before, after =
     List.fold_left
@@ -46,10 +53,12 @@ let merge_actions t modifiers =
   in
   before @ List.rev after
 
-let insert_actions action user =
-  {
-    user with
-    modifications =
-      { time = Unix.time () |> Int64.of_float; change = action }
-      :: user.modifications;
-  }
+let insert_modification modif user =
+  { user with modifications = modif :: user.modifications }
+
+let new_user id name key password =
+  { id; name; public_key = key; password; modifications = [] }
+
+let verify_user user =
+  let rec verifier = function [] -> true | h :: t -> verifier t in
+  verifier user.modifications

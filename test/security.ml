@@ -3,6 +3,14 @@ open Liquid_vote.Security
 let common_data = { t = 4; m = 12; parallelism = 1; salt = "i am a salt" }
 let () = Mirage_crypto_rng_unix.use_default ()
 
+module StringMessage = Liquid_vote.Message.Make (struct
+  type t = string
+
+  let of_bitstring = Bitstring.string_of_bitstring
+  let to_bitstring = Bitstring.bitstring_of_string
+  let equal = String.equal
+end)
+
 let () =
   let pass = "hello world" in
   let key, pub =
@@ -10,13 +18,14 @@ let () =
     | Ok v -> v
     | Error e -> failwith "error"
   in
+  let open StringMessage in
   let msg =
-    match Message.sign key { time = 0L; data = "message :D" } with
+    match sign key { time = 0L; data = "message :D" } with
     | Ok v -> v
     | Error e -> failwith "invalid signing"
   in
   let res =
-    match Message.verify pub msg with
+    match verify pub msg with
     | Ok v -> v
     | _ -> failwith "cannot verify signature"
   in
@@ -39,12 +48,11 @@ let () =
          (DSA.signing_key_to_octets key2)
   then failwith "priv keys are not the same";
   let res =
-    match Message.string_of_signed msg |> Message.signed_of_string with
+    match string_of_signed msg |> signed_of_string with
     | Ok v -> v
     | _ -> failwith "invalid encoding/decoding"
   in
-  if not @@ Message.equal res msg then
-    failwith "signed messages are not the same"
+  if not @@ equal res msg then failwith "signed messages are not the same"
 
 let () =
   let pass = "i am a password" in

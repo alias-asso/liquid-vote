@@ -19,7 +19,7 @@
  (name liquid-vote)
  (synopsis "Voting plateform used by ALIAS")
  (description "Plateform behind the liquid democracy used by ALIAS")
- (depends ocaml argon2 mirage-crypto-rng mldsa bitstring)
+ (depends ocaml argon2 mirage-crypto-rng mldsa bitstring ppx_bitstring)
  (tags
   ("democracy" "vote" "liquid democracy")))
 

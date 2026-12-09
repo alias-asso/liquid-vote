@@ -15,6 +15,7 @@ depends: [
   "mirage-crypto-rng"
   "mldsa"
   "bitstring"
+  "ppx_bitstring"
   "odoc" {with-doc}
 ]
 build: [

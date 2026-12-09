@@ -2,6 +2,9 @@ name: Build and test
 
 on: [push, pull_request]
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -14,7 +17,10 @@ jobs:
         with:
           ocaml-compiler: 5
       - name: Install deps
-        run: opam install . --deps-only --with-test
+        run: |
+          opam install . --deps-only --with-test
+          sudo apt update
+          sudo apt install -y libargon2-dev
       - name: Build
         run: opam exec -- dune build
       - name: Run tests
@@ -29,5 +35,7 @@ jobs:
         uses: ocaml/setup-ocaml@v3
         with:
           ocaml-compiler: 5
+      - name: Install ocamlformat
+        run: opam install ocamlformat
       - uses: ocaml/setup-ocaml/lint-fmt@v3
 

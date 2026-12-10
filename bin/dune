@@ -1,4 +1,5 @@
 (executable
  (public_name liquid-vote)
+ (flags :standard -cclib -largon2)
  (name main)
  (libraries liquid_vote mirage-crypto-rng))

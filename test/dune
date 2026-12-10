@@ -1,3 +1,4 @@
 (test
  (name test_liquid_vote)
+ (flags :standard -cclib -largon2)
  (libraries liquid_vote))

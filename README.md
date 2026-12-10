@@ -6,7 +6,7 @@ TODO
 
 The backend is written in OCaml because:
 - it's easier to write correct programs in OCaml (and correctness is the most
-  important properties of a voting program);
+  important property of a voting program);
 - the toolstack around OCaml is modern (not like you Haskell ;p );
 - it's fast;
 - it's taught in France as the default functional language;

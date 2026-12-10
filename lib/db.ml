@@ -60,5 +60,25 @@ let new_user id name key password =
   { id; name; public_key = key; password; modifications = [] }
 
 let verify_user user =
-  let rec verifier = function [] -> true | h :: t -> verifier t in
-  verifier user.modifications
+  List.map
+    (fun v ->
+      ({
+         time = v.time;
+         signature = v.signature;
+         data =
+           {
+             category = v.change.category;
+             action =
+               (match v.change.action with
+               | Vote -> None
+               | Delegate a -> Some a);
+           };
+       }
+        : Message.Update_action.signed))
+    user.modifications
+  |> List.for_all (fun v ->
+      let key = Security.DSA.verification_key_of_octets user.public_key in
+      let res =
+        Result.bind key (fun key -> Message.Update_action.verify key v)
+      in
+      match res with Ok v -> v | Error e -> false)

@@ -1,6 +1,6 @@
 open Actor
 
-type errors = Cycle_in_delegations | Actor_not_found of Unsigned.uint64
+type errors = Cycle_in_delegations | Actor_not_found of int64
 
 let sort_members category acc members =
   let seen_map = Hashtbl.create @@ List.length members in
@@ -11,7 +11,7 @@ let sort_members category acc members =
             Hashtbl.clear seen_map;
             reducer category (h :: acc) t
         | Some (Delegate a) ->
-            if List.exists (fun m -> Unsigned.UInt64.equal a m.id) acc then (
+            if List.exists (fun m -> Int64.equal a m.id) acc then (
               Hashtbl.clear seen_map;
               reducer category (h :: acc) t)
             else if Hashtbl.mem seen_map h then Error Cycle_in_delegations
@@ -34,7 +34,7 @@ let insert_tree member category trees =
         | h :: t -> (
             if
               (* found *)
-              Unsigned.UInt64.equal h.member.id id
+              Int64.equal h.member.id id
             then
               Some
                 (before
@@ -69,7 +69,7 @@ let generate_trees category members =
 let rec vote_power_tree member trees =
   match trees with
   | h :: t ->
-      if Unsigned.UInt64.equal h.member.id member then
+      if Int64.equal h.member.id member then
         let rec sum trees acc =
           match trees with h :: t -> sum t (acc + sum h.subs 1) | [] -> acc
         in

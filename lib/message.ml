@@ -26,7 +26,7 @@ end
 module Make (Msg : Kind) = struct
   type value = Msg.t
   type t = { time : int64; data : Msg.t }
-  type signed = { t : int64; d : Msg.t; signature : string }
+  type signed = { time : int64; data : Msg.t; signature : string }
   type error = Invalid_message
 
   let ( >>= ) a b = Result.map b a
@@ -35,33 +35,33 @@ module Make (Msg : Kind) = struct
     match%bitstring Bitstring.bitstring_of_string msg with
     | {| time : 64; ln : 16; data : ln*8 : bitstring; signature : DSA.signature_size * 8 : string |}
       ->
-        Ok { t = time; d = Msg.of_bitstring data; signature }
+        Ok { time; data = Msg.of_bitstring data; signature }
     | {| _ |} -> Error Invalid_message
 
   let string_of_signed msg =
-    let bit = Msg.to_bitstring msg.d in
+    let bit = Msg.to_bitstring msg.data in
     let ln = Bitstring.bitstring_length bit in
     [%bitstring
-      {| msg.t : 64; ln/8 : 16; bit : ln : bitstring ; msg.signature : DSA.signature_size * 8 : string
+      {| msg.time : 64; ln/8 : 16; bit : ln : bitstring ; msg.signature : DSA.signature_size * 8 : string
   |}]
     |> Bitstring.string_of_bitstring
 
   let equal a b =
-    Int64.equal a.t b.t
+    Int64.equal a.time b.time
     && String.equal a.signature b.signature
-    && Msg.equal a.d b.d
+    && Msg.equal a.data b.data
 
   let compare a b = Int64.sub a.time b.time
-  let message_of_signed msg = { time = msg.t; data = msg.d }
+  let message_of_signed msg = { time = msg.time; data = msg.data }
 
-  let string_of_message msg =
+  let string_of_message (msg : t) =
     let bit = Msg.to_bitstring msg.data in
     let ln = Bitstring.bitstring_length bit in
     let%bitstring v = {| msg.time : 64; ln : 16; bit : ln : bitstring |} in
     Bitstring.string_of_bitstring v
 
-  let signed_of_message msg signature =
-    { t = msg.time; d = msg.data; signature }
+  let signed_of_message (msg : t) signature =
+    { time = msg.time; data = msg.data; signature }
 
   let verify pub_key msg =
     DSA.signature_of_octets msg.signature >>= fun signature ->
@@ -74,3 +74,5 @@ module Make (Msg : Kind) = struct
       ~message:(string_of_message msg)
     >>= fun v -> DSA.signature_to_octets v |> signed_of_message msg
 end
+
+module Update_action = Make (Msg.Update_action)

@@ -1,20 +1,18 @@
-type action = Vote | Delegate of Unsigned.uint64
-type category = Administration | Development
+type action = Vote | Delegate of int64
+type category = string
 
-let categories = [ Administration; Development ]
+let categories = [ "administration"; "development" ]
 
 module ActionsMap = Map.Make (struct
-  let power = function Administration -> 0 | Development -> 1
-
   type t = category
 
-  let compare a b = power a - power b
+  let compare a b = String.compare a b
 end)
 
 type actions_map = action ActionsMap.t
 
 type t = {
-  id : Unsigned.uint64;
+  id : int64;
   name : string;
   password : string;
   pub_key : string;
